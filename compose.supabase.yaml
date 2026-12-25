@@ -1,0 +1,16 @@
+# Compose 2.24.4+. Merge with compose.yaml to replace local Postgres with Supabase.
+x-database: &database
+  DATABASE_URL: ${SUPABASE_DATABASE_URL:?Set SUPABASE_DATABASE_URL in .env}
+
+services:
+  postgres:
+    profiles: [local-db]
+  init:
+    environment: *database
+    depends_on: !reset {}
+  api:
+    environment: *database
+  worker:
+    environment: *database
+  beat:
+    environment: *database

@@ -1,0 +1,11 @@
+{$DOMAIN:localhost} {
+    # Monitoring and development interfaces stay inside the Compose network.
+    @internal path /metrics /metrics/* /docs /docs/* /redoc /openapi.json
+    respond @internal 404
+
+    request_body {
+        max_size 1MB
+    }
+    reverse_proxy api:8000
+    log
+}

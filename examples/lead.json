@@ -1,0 +1,9 @@
+{
+  "source": "website",
+  "external_id": "lead-demo-001",
+  "payload": {
+    "name": "Ada Lovelace",
+    "email": "ada@example.com",
+    "message": "I'd like to book a demo and learn about your pricing."
+  }
+}
