@@ -37,31 +37,31 @@ acceptance response while processing continues in the background.
 
 ```mermaid
 flowchart LR
-    Source["⚡ Webhooks<br/>Internal callers"] --> API["INTAKE<br/>FastAPI"]
+    Source("⚡ Webhooks<br/>Internal callers") --> API("INTAKE<br/>FastAPI")
     API -->|"1 · Commit event"| DB[("SHARED STATE<br/>Ledger + business records")]
-    API -->|"2 · Publish ID"| Queue["DISPATCH<br/>Redis queue"]
-    Beat["🕒 Celery Beat<br/>Scheduled triggers"] -->|"Intake task"| Queue
-    Queue --> Workers["EXECUTE<br/>Celery workers"]
+    API -->|"2 · Publish ID"| Queue("DISPATCH<br/>Redis queue")
+    Beat("🕒 Celery Beat<br/>Scheduled triggers") -->|"Intake task"| Queue
+    Queue --> Workers("EXECUTE<br/>Celery workers")
     Workers <-->|"Claim + checkpoint"| DB
-    Workers --> Workflow["BUSINESS LOGIC<br/>Workflow nodes"]
-    Workflow --> Services["CONNECT<br/>Service adapters"]
+    Workers --> Workflow("BUSINESS LOGIC<br/>Workflow nodes")
+    Workflow --> Services("CONNECT<br/>Service adapters")
     Services -->|"Business records"| DB
-    Services --> Logs["Log notifications<br/>Default local mode"]
-    Services -.-> Systems["Slack / OpenAI<br/>Optional connections"]
+    Services --> Logs("Log notifications<br/>Default local mode")
+    Services -.-> Systems("Slack / OpenAI<br/>Optional connections")
 
-    classDef input fill:#334155,stroke:#0f172a,color:#fff,stroke-width:2px;
-    classDef intake fill:#2563eb,stroke:#1e40af,color:#fff,stroke-width:2px;
-    classDef dispatch fill:#7c3aed,stroke:#5b21b6,color:#fff,stroke-width:2px;
-    classDef business fill:#fbbf24,stroke:#d97706,color:#1c1917,stroke-width:2px;
-    classDef data fill:#059669,stroke:#047857,color:#fff,stroke-width:2px;
-    classDef integration fill:#0891b2,stroke:#0e7490,color:#fff,stroke-width:2px;
+    classDef input fill:#f0f5fa,stroke:#9fb3ca,color:#19344d,stroke-width:1.5px,rx:12px,ry:12px;
+    classDef intake fill:#e6eeff,stroke:#7d9fd2,color:#19344d,stroke-width:1.5px,rx:12px,ry:12px;
+    classDef dispatch fill:#f0e7ff,stroke:#a783cf,color:#19344d,stroke-width:1.5px,rx:12px,ry:12px;
+    classDef business fill:#fff1d6,stroke:#d9a14a,color:#19344d,stroke-width:1.5px,rx:12px,ry:12px;
+    classDef data fill:#e0f3e9,stroke:#63b18c,color:#19344d,stroke-width:1.5px,rx:12px,ry:12px;
+    classDef integration fill:#e4f3f6,stroke:#7caeb8,color:#19344d,stroke-width:1.5px,rx:12px,ry:12px;
     class Source,Logs input;
     class API,Beat intake;
     class Queue,Workers dispatch;
     class Workflow business;
     class DB data;
     class Services,Systems integration;
-    linkStyle default stroke:#64748b,stroke-width:2px;
+    linkStyle default stroke:#7389a4,stroke-width:1.5px;
 ```
 
 For a webhook, SQL persistence happens **before** queue publication. Beat initially
@@ -92,27 +92,27 @@ example.
 
 ```mermaid
 flowchart LR
-    Stripe["⚡ Stripe<br/>Checkout event"] --> API["Verify signature<br/>Filter paid events"]
+    Stripe("⚡ Stripe<br/>Checkout event") --> API("Verify signature<br/>Filter paid events")
     API -->|"Commit first"| Ledger[("Event ledger")]
-    API -->|"Publish event ID"| Queue["Redis queue"]
-    Queue --> Normalize["Worker<br/>Normalize payment"]
-    Normalize --> Save["Save payment<br/>Checkout Session key"]
-    Save --> Notify["Notify team<br/>Slack or logs"]
+    API -->|"Publish event ID"| Queue("Redis queue")
+    Queue --> Normalize("Worker<br/>Normalize payment")
+    Normalize --> Save("Save payment<br/>Checkout Session key")
+    Save --> Notify("Notify team<br/>Slack or logs")
     Save --> Payments[("Payments table")]
 
-    classDef source fill:#635bff,stroke:#4338ca,color:#fff,stroke-width:2px;
-    classDef intake fill:#2563eb,stroke:#1e40af,color:#fff,stroke-width:2px;
-    classDef queue fill:#7c3aed,stroke:#5b21b6,color:#fff,stroke-width:2px;
-    classDef step fill:#fbbf24,stroke:#d97706,color:#1c1917,stroke-width:2px;
-    classDef data fill:#059669,stroke:#047857,color:#fff,stroke-width:2px;
-    classDef integration fill:#0891b2,stroke:#0e7490,color:#fff,stroke-width:2px;
+    classDef source fill:#f0e7ff,stroke:#a783cf,color:#19344d,stroke-width:1.5px,rx:12px,ry:12px;
+    classDef intake fill:#e6eeff,stroke:#7d9fd2,color:#19344d,stroke-width:1.5px,rx:12px,ry:12px;
+    classDef queue fill:#f0e7ff,stroke:#a783cf,color:#19344d,stroke-width:1.5px,rx:12px,ry:12px;
+    classDef step fill:#fff1d6,stroke:#d9a14a,color:#19344d,stroke-width:1.5px,rx:12px,ry:12px;
+    classDef data fill:#e0f3e9,stroke:#63b18c,color:#19344d,stroke-width:1.5px,rx:12px,ry:12px;
+    classDef integration fill:#e4f3f6,stroke:#7caeb8,color:#19344d,stroke-width:1.5px,rx:12px,ry:12px;
     class Stripe source;
     class API intake;
     class Queue queue;
     class Normalize,Save step;
     class Ledger,Payments data;
     class Notify integration;
-    linkStyle default stroke:#64748b,stroke-width:2px;
+    linkStyle default stroke:#7389a4,stroke-width:1.5px;
 ```
 
 | Step | What happens |
@@ -139,25 +139,25 @@ name and email fields are not sent separately.
 
 ```mermaid
 flowchart LR
-    Beat["🕒 09:00 UTC<br/>Celery Beat"] --> Q1["Redis<br/>Scheduled intake task"]
-    Q1 --> Intake["Worker<br/>Record digest event"]
+    Beat("🕒 09:00 UTC<br/>Celery Beat") --> Q1("Redis<br/>Scheduled intake task")
+    Q1 --> Intake("Worker<br/>Record digest event")
     Intake --> Ledger[("Shared SQL state")]
-    Intake --> Q2["Redis<br/>Process event ID"]
-    Q2 --> Summary["Digest workflow<br/>Summarize contacts"]
+    Intake --> Q2("Redis<br/>Process event ID")
+    Q2 --> Summary("Digest workflow<br/>Summarize contacts")
     Summary -->|"Read contacts"| Ledger
-    Summary --> Notify["Send summary<br/>Slack or logs"]
+    Summary --> Notify("Send summary<br/>Slack or logs")
 
-    classDef clock fill:#2563eb,stroke:#1e40af,color:#fff,stroke-width:2px;
-    classDef queue fill:#7c3aed,stroke:#5b21b6,color:#fff,stroke-width:2px;
-    classDef step fill:#fbbf24,stroke:#d97706,color:#1c1917,stroke-width:2px;
-    classDef data fill:#059669,stroke:#047857,color:#fff,stroke-width:2px;
-    classDef integration fill:#0891b2,stroke:#0e7490,color:#fff,stroke-width:2px;
+    classDef clock fill:#e6eeff,stroke:#7d9fd2,color:#19344d,stroke-width:1.5px,rx:12px,ry:12px;
+    classDef queue fill:#f0e7ff,stroke:#a783cf,color:#19344d,stroke-width:1.5px,rx:12px,ry:12px;
+    classDef step fill:#fff1d6,stroke:#d9a14a,color:#19344d,stroke-width:1.5px,rx:12px,ry:12px;
+    classDef data fill:#e0f3e9,stroke:#63b18c,color:#19344d,stroke-width:1.5px,rx:12px,ry:12px;
+    classDef integration fill:#e4f3f6,stroke:#7caeb8,color:#19344d,stroke-width:1.5px,rx:12px,ry:12px;
     class Beat clock;
     class Q1,Q2 queue;
     class Intake,Summary step;
     class Ledger data;
     class Notify integration;
-    linkStyle default stroke:#64748b,stroke-width:2px;
+    linkStyle default stroke:#7389a4,stroke-width:1.5px;
 ```
 
 The two Redis boxes show **two task messages using the same broker**. Beat queues
@@ -206,24 +206,24 @@ be resumed?” without reconstructing the answer from scattered logs.
 
 ```mermaid
 flowchart LR
-    Pending(["PENDING<br/>Recorded"]) -->|"Claim"| Running(["RUNNING<br/>Worker owns event"])
-    Running -->|"All nodes complete"| Done(["DONE<br/>Results stored"])
-    Running -->|"Failure; retries left"| Retrying(["RETRYING<br/>10 / 20 / 40 seconds"])
+    Pending("PENDING<br/>Recorded") -->|"Claim"| Running("RUNNING<br/>Worker owns event")
+    Running -->|"All nodes complete"| Done("DONE<br/>Results stored")
+    Running -->|"Failure; retries left"| Retrying("RETRYING<br/>10 / 20 / 40 seconds")
     Retrying -->|"Resume"| Running
-    Running -->|"Retries exhausted"| Failed(["FAILED<br/>Needs inspection"])
+    Running -->|"Retries exhausted"| Failed("FAILED<br/>Needs inspection")
     Failed -->|"Manual retry"| Pending
 
-    classDef pending fill:#2563eb,stroke:#1e40af,color:#fff,stroke-width:2px;
-    classDef active fill:#7c3aed,stroke:#5b21b6,color:#fff,stroke-width:2px;
-    classDef success fill:#059669,stroke:#047857,color:#fff,stroke-width:2px;
-    classDef retry fill:#fbbf24,stroke:#d97706,color:#1c1917,stroke-width:2px;
-    classDef error fill:#e11d48,stroke:#be123c,color:#fff,stroke-width:2px;
+    classDef pending fill:#e6eeff,stroke:#7d9fd2,color:#19344d,stroke-width:1.5px,rx:12px,ry:12px;
+    classDef active fill:#f0e7ff,stroke:#a783cf,color:#19344d,stroke-width:1.5px,rx:12px,ry:12px;
+    classDef success fill:#e0f3e9,stroke:#63b18c,color:#19344d,stroke-width:1.5px,rx:12px,ry:12px;
+    classDef retry fill:#fff1d6,stroke:#d9a14a,color:#19344d,stroke-width:1.5px,rx:12px,ry:12px;
+    classDef error fill:#f9e7eb,stroke:#ca94a3,color:#19344d,stroke-width:1.5px,rx:12px,ry:12px;
     class Pending pending;
     class Running active;
     class Done success;
     class Retrying retry;
     class Failed error;
-    linkStyle default stroke:#64748b,stroke-width:2px;
+    linkStyle default stroke:#7389a4,stroke-width:1.5px;
 ```
 
 | Failure or repeated input | Current behavior |
@@ -256,28 +256,28 @@ under `app/` belongs to the application; the root-level files package and operat
 
 ```mermaid
 flowchart LR
-    API["🟦 INTAKE<br/>app/api/"] --> Worker["🟪 DISPATCH<br/>app/worker/"]
-    Worker --> Core["🟪 EXECUTION ENGINE<br/>app/core/"]
-    Core --> Workflows["🟨 BUSINESS STEPS<br/>app/workflows/"]
-    Workflows --> Services["🩵 INTEGRATIONS<br/>app/services/"]
+    API("🟦 INTAKE<br/>app/api/") --> Worker("🟪 DISPATCH<br/>app/worker/")
+    Worker --> Core("🟪 EXECUTION ENGINE<br/>app/core/")
+    Core --> Workflows("🟨 BUSINESS STEPS<br/>app/workflows/")
+    Workflows --> Services("🩵 INTEGRATIONS<br/>app/services/")
     API --> DB[("🟩 SHARED STATE<br/>app/database/")]
     Core <-->|"Checkpoints"| DB
     Services --> DB
-    Core -.-> Ops["🟥 OPERATIONS<br/>app/observability.py"]
+    Core -.-> Ops("🟥 OPERATIONS<br/>app/observability.py")
 
-    classDef intake fill:#2563eb,stroke:#1e40af,color:#fff,stroke-width:2px;
-    classDef execution fill:#7c3aed,stroke:#5b21b6,color:#fff,stroke-width:2px;
-    classDef business fill:#fbbf24,stroke:#d97706,color:#1c1917,stroke-width:2px;
-    classDef data fill:#059669,stroke:#047857,color:#fff,stroke-width:2px;
-    classDef integration fill:#0891b2,stroke:#0e7490,color:#fff,stroke-width:2px;
-    classDef operations fill:#e11d48,stroke:#be123c,color:#fff,stroke-width:2px;
+    classDef intake fill:#e6eeff,stroke:#7d9fd2,color:#19344d,stroke-width:1.5px,rx:12px,ry:12px;
+    classDef execution fill:#f0e7ff,stroke:#a783cf,color:#19344d,stroke-width:1.5px,rx:12px,ry:12px;
+    classDef business fill:#fff1d6,stroke:#d9a14a,color:#19344d,stroke-width:1.5px,rx:12px,ry:12px;
+    classDef data fill:#e0f3e9,stroke:#63b18c,color:#19344d,stroke-width:1.5px,rx:12px,ry:12px;
+    classDef integration fill:#e4f3f6,stroke:#7caeb8,color:#19344d,stroke-width:1.5px,rx:12px,ry:12px;
+    classDef operations fill:#f9e7eb,stroke:#ca94a3,color:#19344d,stroke-width:1.5px,rx:12px,ry:12px;
     class API intake;
     class Worker,Core execution;
     class Workflows business;
     class DB data;
     class Services integration;
     class Ops operations;
-    linkStyle default stroke:#64748b,stroke-width:2px;
+    linkStyle default stroke:#7389a4,stroke-width:1.5px;
 ```
 
 *This maps responsibilities along the execution path. Intake also uses `core/events.py`
@@ -520,18 +520,18 @@ configured separately.
 
 ```mermaid
 flowchart LR
-    Callers["Stripe webhooks<br/>and API callers"] --> CF["Cloudflare<br/>DNS / proxy"]
-    CF --> FW["VPS firewall<br/>Public 80 / 443"]
+    Callers("Stripe webhooks<br/>and API callers") --> CF("Cloudflare<br/>DNS / proxy")
+    CF --> FW("VPS firewall<br/>Public 80 / 443")
 
     subgraph VPS["VPS / Docker Compose"]
-        Caddy["Caddy<br/>Optional HTTPS edge"] --> API["FastAPI"]
-        API -->|"Event IDs"| Redis["Redis queue"]
-        Beat["Celery Beat"] --> Redis
-        Redis --> Worker["Celery workers"]
+        Caddy("Caddy<br/>Optional HTTPS edge") --> API("FastAPI")
+        API -->|"Event IDs"| Redis("Redis queue")
+        Beat("Celery Beat") --> Redis
+        Redis --> Worker("Celery workers")
         subgraph Monitoring["Optional monitoring profile"]
-            Prom["Prometheus"] -->|"Query metrics"| API
-            Alloy["Alloy<br/>Container log collector"] --> Loki["Loki"]
-            Grafana["Grafana"] --> Prom
+            Prom("Prometheus") -->|"Query metrics"| API
+            Alloy("Alloy<br/>Container log collector") --> Loki("Loki")
+            Grafana("Grafana") --> Prom
             Grafana --> Loki
         end
         API -. "stdout / stderr" .-> Alloy
@@ -542,17 +542,17 @@ flowchart LR
     FW --> Caddy
     API <-->|"Ledger"| DB[("Supabase Postgres<br/>automation schema")]
     Worker <-->|"Ledger + business data"| DB
-    Worker --> External["Slack / OpenAI<br/>Configured adapters"]
-    API -. "Errors" .-> Sentry["Sentry<br/>Optional hosted service"]
+    Worker --> External("Slack / OpenAI<br/>Configured adapters")
+    API -. "Errors" .-> Sentry("Sentry<br/>Optional hosted service")
     Worker -. "Errors" .-> Sentry
 
-    classDef input fill:#334155,stroke:#0f172a,color:#fff,stroke-width:2px;
-    classDef edge fill:#ea580c,stroke:#c2410c,color:#fff,stroke-width:2px;
-    classDef intake fill:#2563eb,stroke:#1e40af,color:#fff,stroke-width:2px;
-    classDef execution fill:#7c3aed,stroke:#5b21b6,color:#fff,stroke-width:2px;
-    classDef data fill:#059669,stroke:#047857,color:#fff,stroke-width:2px;
-    classDef integration fill:#0891b2,stroke:#0e7490,color:#fff,stroke-width:2px;
-    classDef operations fill:#e11d48,stroke:#be123c,color:#fff,stroke-width:2px;
+    classDef input fill:#f0f5fa,stroke:#9fb3ca,color:#19344d,stroke-width:1.5px,rx:12px,ry:12px;
+    classDef edge fill:#fff1d6,stroke:#d9a14a,color:#19344d,stroke-width:1.5px,rx:12px,ry:12px;
+    classDef intake fill:#e6eeff,stroke:#7d9fd2,color:#19344d,stroke-width:1.5px,rx:12px,ry:12px;
+    classDef execution fill:#f0e7ff,stroke:#a783cf,color:#19344d,stroke-width:1.5px,rx:12px,ry:12px;
+    classDef data fill:#e0f3e9,stroke:#63b18c,color:#19344d,stroke-width:1.5px,rx:12px,ry:12px;
+    classDef integration fill:#e4f3f6,stroke:#7caeb8,color:#19344d,stroke-width:1.5px,rx:12px,ry:12px;
+    classDef operations fill:#f9e7eb,stroke:#ca94a3,color:#19344d,stroke-width:1.5px,rx:12px,ry:12px;
     class Callers input;
     class CF,FW,Caddy edge;
     class API,Beat intake;
@@ -560,9 +560,9 @@ flowchart LR
     class DB data;
     class External integration;
     class Prom,Alloy,Loki,Grafana,Sentry operations;
-    style VPS fill:#eff6ff,stroke:#2563eb,stroke-width:2px,color:#172554;
-    style Monitoring fill:#fff1f2,stroke:#e11d48,stroke-width:2px,color:#881337;
-    linkStyle default stroke:#64748b,stroke-width:2px;
+    style VPS fill:#f8fbff,stroke:#a6b9d2,stroke-width:1.5px,stroke-dasharray:6 4,color:#506b89,rx:16px,ry:16px;
+    style Monitoring fill:#fdf7f9,stroke:#d7b5c0,stroke-width:1.5px,stroke-dasharray:6 4,color:#7b5261,rx:16px,ry:16px;
+    linkStyle default stroke:#7389a4,stroke-width:1.5px;
 ```
 
 | Want to know… | Look here |
